@@ -293,7 +293,7 @@ const useBtcKlines = () => {
 const pct = (v: number) => `${v >= 0 ? "+" : ""}${(v * 100).toFixed(2)}%`;
 const usd = (v: number) => v.toLocaleString("ja-JP", { maximumFractionDigits: 0 });
 const day = (t: number) =>
-  new Date(t).toLocaleDateString("ja-JP", { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
+  new Date(t).toLocaleDateString("ja-JP", { year: "numeric", month: "short", day: "numeric", weekday: "short", timeZone: "UTC" });
 const tone = (v: number) => (v >= 0 ? "eva-green" : "eva-red");
 
 // ---------- charts ----------
