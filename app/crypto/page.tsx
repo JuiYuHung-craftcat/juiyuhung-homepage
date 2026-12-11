@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import { Oswald, Share_Tech_Mono } from "next/font/google";
 import BtcBacktest from "./btc-backtest";
 
-const display = Oswald({ subsets: ["latin"], weight: ["500", "700"], variable: "--font-eva-display" });
-const mono = Share_Tech_Mono({ subsets: ["latin"], weight: "400", variable: "--font-eva-mono" });
+// Fonts load in the browser rather than at build time, so a Google Fonts hiccup
+// can never fail a deploy. System fonts are the fallback.
+const FONTS_URL =
+  "https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Share+Tech+Mono&display=swap";
 
 export const metadata: Metadata = {
   title: "Crypto | JuiYuHung",
@@ -53,7 +54,9 @@ const HexStatus = () => {
 
 export default function Crypto() {
   return (
-    <div className={`eva ${display.variable} ${mono.variable}`}>
+    <div className="eva">
+      {/* eslint-disable-next-line @next/next/no-page-custom-font */}
+      <link rel="stylesheet" href={FONTS_URL} precedence="default" />
       <section className="pt-24 pb-12 px-4 mx-auto max-w-5xl relative z-10">
         <div className="eva-stripes h-3 mb-5" />
         <div className="flex items-end justify-between gap-6 flex-wrap">

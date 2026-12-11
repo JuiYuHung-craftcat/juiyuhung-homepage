@@ -220,6 +220,8 @@ pre {
 /* ---------- CRYPTO page: orange-on-black tactical display theme ---------- */
 
 .eva {
+  --font-eva-display: "Oswald";
+  --font-eva-mono: "Share Tech Mono";
   --eva-bg: #050505;
   --eva-orange: #ff7a00;
   --eva-red: #e8222c;
