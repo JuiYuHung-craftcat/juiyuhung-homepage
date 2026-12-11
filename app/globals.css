@@ -382,8 +382,87 @@ pre {
 
 .eva input[type="range"] { accent-color: var(--eva-orange); }
 
-.eva-hex-on { fill: rgba(255, 122, 0, 0.85); stroke: #000; stroke-width: 2; }
-.eva-hex-off { fill: transparent; stroke: var(--eva-orange); stroke-width: 1.5; }
+.eva-hex-cell {
+  fill: rgba(255, 122, 0, 0.1);
+  stroke: var(--eva-orange);
+  stroke-width: 1.5;
+  animation: eva-hex-sweep 2.25s ease-in-out infinite;
+}
+
+@keyframes eva-hex-sweep {
+  0%, 100% { fill: rgba(255, 122, 0, 0.1); }
+  15%, 35% { fill: rgba(255, 122, 0, 0.95); }
+  60% { fill: rgba(255, 122, 0, 0.3); }
+}
+
+.eva-hex-ring {
+  fill: none;
+  stroke: var(--eva-orange);
+  stroke-opacity: 0.55;
+  stroke-width: 1.5;
+  stroke-dasharray: 4 9;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: eva-spin 14s linear infinite;
+}
+
+.eva-hex-ring-rev {
+  stroke-opacity: 0.3;
+  stroke-width: 3;
+  stroke-dasharray: 40 22;
+  animation-duration: 22s;
+  animation-direction: reverse;
+}
+
+@keyframes eva-spin {
+  to { transform: rotate(360deg); }
+}
+
+.eva-scan-bar {
+  display: inline-block;
+  vertical-align: middle;
+  width: 4.5rem;
+  height: 0.5rem;
+  border: 1px solid var(--eva-orange);
+  background: linear-gradient(90deg, var(--eva-orange) 0 30%, transparent 30%) no-repeat;
+  background-size: 30% 100%;
+  animation: eva-scan 1.6s ease-in-out infinite alternate;
+}
+
+@keyframes eva-scan {
+  from { background-position: 0 0; }
+  to { background-position: 100% 0; }
+}
+
+/* CRYPTO tab in the site header: always in the page's orange */
+.crypto-tab {
+  position: relative;
+  color: #ff7a00;
+  text-shadow: 0 0 8px rgba(255, 122, 0, 0.6);
+  transition: color 0.2s, background-color 0.2s;
+}
+
+.crypto-tab::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -5px;
+  height: 3px;
+  background: repeating-linear-gradient(-45deg, #ff7a00 0 4px, transparent 4px 8px);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.crypto-tab:hover::after,
+.crypto-tab-active::after { opacity: 1; }
+
+.crypto-tab-active {
+  background: #ff7a00;
+  color: #000;
+  text-shadow: none;
+  box-shadow: 0 0 14px rgba(255, 122, 0, 0.55);
+}
 .eva-hex-alert { fill: var(--eva-red); stroke: #000; stroke-width: 2; }
 
 .eva-blink { animation: eva-blink 1.2s steps(1, end) infinite; }
@@ -462,6 +541,9 @@ pre {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .eva-hex-cell,
+  .eva-hex-ring,
+  .eva-scan-bar,
   .eva-blink,
   .eva-warning-tag { animation: none; }
 }

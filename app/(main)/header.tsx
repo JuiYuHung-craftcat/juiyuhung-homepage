@@ -37,10 +37,7 @@ export const Header = () => {
               POSTS
             </a>
             <a
-              className={
-                "hover:underline decoration-2 " +
-                (cryptoCurrent ? "text-black bg-terminal_green" : "")
-              }
+              className={"crypto-tab" + (cryptoCurrent ? " crypto-tab-active" : "")}
               href="/crypto"
             >
               CRYPTO
