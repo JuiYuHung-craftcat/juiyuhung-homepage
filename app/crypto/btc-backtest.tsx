@@ -11,8 +11,10 @@ const LIVE_URL = `https://api.binance.com/api/v3/klines?symbol=BTCUSDT&interval=
 }`;
 const SNAPSHOT_URL = "/data/btc-1d.json";
 
-const UP = "#00BB00";
-const DOWN = "#ff4d4d";
+const UP = "#39ff88";
+const DOWN = "#e8222c";
+const GRID = "#ff7a00";
+const EQUITY = "#ff7a00";
 
 type Candle = { t: number; o: number; h: number; l: number; c: number };
 type Series = (number | null)[];
@@ -96,8 +98,8 @@ const STRATEGIES: Strategy[] = [
       return {
         signal: cs.map((_, i) => (f[i] !== null && s[i] !== null && f[i]! > s[i]! ? 1 : 0)),
         overlays: [
-          { label: `SMA ${p.fast}`, values: f, color: "#facc15" },
-          { label: `SMA ${p.slow}`, values: s, color: "#38bdf8" },
+          { label: `SMA ${p.fast}`, values: f, color: "#ffb000" },
+          { label: `SMA ${p.slow}`, values: s, color: "#00d0ff" },
         ],
       };
     },
@@ -148,9 +150,9 @@ const STRATEGIES: Strategy[] = [
       return {
         signal,
         overlays: [
-          { label: "Upper", values: upper, color: "#a78bfa", dashed: true },
-          { label: "Middle", values: mid, color: "#a78bfa" },
-          { label: "Lower", values: lower, color: "#a78bfa", dashed: true },
+          { label: "Upper", values: upper, color: "#8a5cff", dashed: true },
+          { label: "Middle", values: mid, color: "#8a5cff" },
+          { label: "Lower", values: lower, color: "#8a5cff", dashed: true },
         ],
       };
     },
@@ -183,8 +185,8 @@ const STRATEGIES: Strategy[] = [
       return {
         signal,
         overlays: [
-          { label: `High ${p.entry}`, values: hi, color: "#facc15", dashed: true },
-          { label: `Low ${p.exit}`, values: lo, color: "#38bdf8", dashed: true },
+          { label: `High ${p.entry}`, values: hi, color: "#ffb000", dashed: true },
+          { label: `Low ${p.exit}`, values: lo, color: "#00d0ff", dashed: true },
         ],
       };
     },
@@ -292,7 +294,7 @@ const pct = (v: number) => `${v >= 0 ? "+" : ""}${(v * 100).toFixed(2)}%`;
 const usd = (v: number) => v.toLocaleString(undefined, { maximumFractionDigits: 0 });
 const day = (t: number) =>
   new Date(t).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric", timeZone: "UTC" });
-const tone = (v: number) => (v >= 0 ? "text-terminal_green" : "text-red-500");
+const tone = (v: number) => (v >= 0 ? "eva-green" : "eva-red");
 
 // ---------- charts ----------
 
@@ -353,8 +355,8 @@ const PriceChart = ({
     >
       {ticks.map((v) => (
         <g key={v}>
-          <line x1={0} x2={plotW} y1={y(v)} y2={y(v)} stroke={UP} strokeOpacity={0.12} />
-          <text x={plotW + 6} y={y(v) + 4} fontSize={11} fill={UP} fillOpacity={0.7}>
+          <line x1={0} x2={plotW} y1={y(v)} y2={y(v)} stroke={GRID} strokeOpacity={0.15} />
+          <text x={plotW + 6} y={y(v) + 4} fontSize={11} fill={GRID} fillOpacity={0.8}>
             {usd(v)}
           </text>
         </g>
@@ -394,7 +396,7 @@ const PriceChart = ({
         const pts = buy
           ? `${cx},${cy - s} ${cx - s},${cy + s} ${cx + s},${cy + s}`
           : `${cx},${cy + s} ${cx - s},${cy - s} ${cx + s},${cy - s}`;
-        return <polygon key={`${t.i}${t.side}`} points={pts} fill={buy ? UP : DOWN} stroke="#18181b" />;
+        return <polygon key={`${t.i}${t.side}`} points={pts} fill={buy ? UP : DOWN} stroke="#050505" />;
       })}
       {hover !== null && (
         <line
@@ -402,8 +404,8 @@ const PriceChart = ({
           x2={x(hover)}
           y1={0}
           y2={PRICE_H}
-          stroke="#fff"
-          strokeOpacity={0.3}
+          stroke="#ffd9b3"
+          strokeOpacity={0.4}
           strokeDasharray="3 3"
         />
       )}
@@ -435,21 +437,44 @@ const EquityChart = ({
         x2={plotW}
         y1={y(START_EQUITY)}
         y2={y(START_EQUITY)}
-        stroke={UP}
-        strokeOpacity={0.25}
+        stroke={GRID}
+        strokeOpacity={0.3}
         strokeDasharray="4 4"
       />
-      <text x={plotW + 6} y={y(START_EQUITY) + 4} fontSize={11} fill={UP} fillOpacity={0.7}>
+      <text x={plotW + 6} y={y(START_EQUITY) + 4} fontSize={11} fill={GRID} fillOpacity={0.8}>
         {usd(START_EQUITY)}
       </text>
-      <path d={linePath(hold, x, y)} fill="none" stroke="#a1a1aa" strokeWidth={1.5} strokeDasharray="4 3" />
-      <path d={linePath(strat, x, y)} fill="none" stroke={UP} strokeWidth={2} />
+      <path d={linePath(hold, x, y)} fill="none" stroke="#8a8a8a" strokeWidth={1.5} strokeDasharray="4 3" />
+      <path d={linePath(strat, x, y)} fill="none" stroke={EQUITY} strokeWidth={2} />
       {hover !== null && (
-        <line x1={x(hover)} x2={x(hover)} y1={0} y2={EQ_H} stroke="#fff" strokeOpacity={0.3} strokeDasharray="3 3" />
+        <line x1={x(hover)} x2={x(hover)} y1={0} y2={EQ_H} stroke="#ffd9b3" strokeOpacity={0.4} strokeDasharray="3 3" />
       )}
     </svg>
   );
 };
+
+// ---------- layout ----------
+
+const Panel = ({
+  code,
+  title,
+  right,
+  children,
+}: {
+  code: string;
+  title: string;
+  right?: React.ReactNode;
+  children: React.ReactNode;
+}) => (
+  <section className="eva-panel">
+    <header className="eva-panel-head">
+      <span className="eva-panel-code">{code}</span>
+      <span className="eva-panel-title">{title}</span>
+      {right && <span className="ml-auto">{right}</span>}
+    </header>
+    <div className="p-3 md:p-4">{children}</div>
+  </section>
+);
 
 // ---------- main ----------
 
@@ -482,130 +507,145 @@ const BtcBacktest = () => {
     setParams(defaults(s));
   };
 
-  const card =
-    "hover:bg-terminal_green/5 p-4 rounded-lg transition-all duration-300 border-l-4 border-transparent hover:border-terminal_green";
-
-  if (error) return <div className={card}>Could not load BTC price data.</div>;
-  if (!result) return <div className={`${card} animate-pulse`}>Loading BTC/USDT daily klines...</div>;
+  if (error)
+    return (
+      <Panel code="!!" title="Signal lost">
+        <p className="eva-red">Could not load BTC price data.</p>
+      </Panel>
+    );
+  if (!result)
+    return (
+      <Panel code="..." title="Acquiring signal">
+        <p className="animate-pulse">Loading BTC/USDT daily klines...</p>
+      </Panel>
+    );
 
   const { visible, overlays, trades, bt, hold } = result;
   const shown = visible[hover ?? visible.length - 1];
+  const edge = bt.totalReturn - hold.totalReturn;
+  const stats: { label: string; value: string; tone: string }[] = [
+    { label: "Return", value: pct(bt.totalReturn), tone: tone(bt.totalReturn) },
+    { label: "vs Buy & Hold", value: pct(edge), tone: tone(edge) },
+    { label: "Max drawdown", value: pct(bt.maxDd), tone: "eva-red" },
+    { label: "Sharpe", value: bt.sharpe.toFixed(2), tone: tone(bt.sharpe) },
+    {
+      label: "Trades / Win",
+      value: `${bt.roundTrips} / ${(bt.winRate * 100).toFixed(0)}%`,
+      tone: "eva-text",
+    },
+  ];
 
   return (
-    <div className={card}>
-      <p className="md:text-base text-sm pb-4">
-        BTC/USDT daily candles for the last ~6 months, backtested with a few classic strategies. Long-only,
-        all-in, {FEE * 100}% fee per trade, signals filled at the next day&apos;s open.
-      </p>
-      <p className="md:text-sm text-xs mb-4 px-3 py-2 rounded-r border-l-4 border-terminal_green bg-terminal_green/10">
-        The strategies here are textbook examples for illustration.{" "}
-        <span className="font-bold">
-          My own systematic strategies run live in production and are not shown.
-        </span>
-      </p>
+    <div className="space-y-5">
+      <Panel code="01" title="Operation brief">
+        <p className="md:text-base text-sm leading-relaxed">
+          BTC/USDT daily candles for the last ~6 months, backtested with a few classic strategies.
+          Long-only, all-in, {FEE * 100}% fee per trade, signals filled at the next day&apos;s open.
+        </p>
+        <div className="eva-warning mt-3 md:text-sm text-xs">
+          <span className="eva-warning-tag">Notice</span>
+          The strategies here are textbook examples for illustration.{" "}
+          <span className="font-bold">My own systematic strategies run live in production and are not shown.</span>
+        </div>
+      </Panel>
 
-      <div className="flex flex-wrap gap-2 pb-3">
-        {STRATEGIES.map((s) => (
-          <button
-            key={s.id}
-            type="button"
-            onClick={() => pick(s)}
-            className={`px-3 py-1 rounded border-2 font-bold text-xs md:text-sm transition-colors duration-200 ${
-              s.id === stratId
-                ? "bg-terminal_green text-black border-terminal_green"
-                : "border-terminal_green/50 text-terminal_green hover:border-terminal_green"
-            }`}
-          >
-            {s.name}
-          </button>
-        ))}
-      </div>
-      <p className="text-xs md:text-sm opacity-80 pb-3">{strategy.desc}</p>
-
-      {strategy.params.length > 0 && (
-        <div className="grid md:grid-cols-3 grid-cols-1 gap-x-6 gap-y-2 pb-4 text-xs md:text-sm">
-          {strategy.params.map((p) => (
-            <label key={p.key} className="flex flex-col gap-1">
-              <span>
-                {p.label}: <span className="font-bold">{params[p.key]}</span>
-              </span>
-              <input
-                type="range"
-                min={p.min}
-                max={p.max}
-                step={p.step}
-                value={params[p.key]}
-                onChange={(e) => setParams({ ...params, [p.key]: Number(e.target.value) })}
-                className="accent-terminal_green"
-              />
-            </label>
+      <Panel code="02" title="Strategy select">
+        <div className="flex flex-wrap gap-2 pb-3">
+          {STRATEGIES.map((s) => (
+            <button
+              key={s.id}
+              type="button"
+              onClick={() => pick(s)}
+              className={`eva-btn ${s.id === stratId ? "eva-btn-active" : ""}`}
+            >
+              {s.name}
+            </button>
           ))}
         </div>
-      )}
+        <p className="text-xs md:text-sm opacity-90 pb-3">{strategy.desc}</p>
 
-      <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 pb-2 font-mono text-xs md:text-sm">
-        <span className="font-bold">{day(shown.t)}</span>
-        <span>
-          O {usd(shown.o)} H {usd(shown.h)} L {usd(shown.l)}{" "}
-          <span className={shown.c >= shown.o ? "text-terminal_green" : "text-red-500"}>C {usd(shown.c)}</span>
-        </span>
-      </div>
+        {strategy.params.length > 0 && (
+          <div className="grid md:grid-cols-3 grid-cols-1 gap-x-6 gap-y-3 text-xs md:text-sm">
+            {strategy.params.map((p) => (
+              <label key={p.key} className="flex flex-col gap-1">
+                <span className="flex justify-between">
+                  <span className="eva-label">{p.label}</span>
+                  <span className="eva-orange font-bold">{params[p.key]}</span>
+                </span>
+                <input
+                  type="range"
+                  min={p.min}
+                  max={p.max}
+                  step={p.step}
+                  value={params[p.key]}
+                  onChange={(e) => setParams({ ...params, [p.key]: Number(e.target.value) })}
+                />
+              </label>
+            ))}
+          </div>
+        )}
+      </Panel>
 
-      <div className="rounded border border-terminal_green/30 p-1">
-        <PriceChart cs={visible} overlays={overlays} trades={trades} hover={hover} setHover={setHover} />
-      </div>
-      <div className="flex flex-wrap gap-x-4 gap-y-1 pt-1 text-xs">
-        <span>
-          <span className="text-terminal_green">▲</span> buy <span className="text-red-500">▼</span> sell
-        </span>
-        {overlays.map((o) => (
-          <span key={o.label} style={{ color: o.color }}>
-            ━ {o.label}
+      <Panel
+        code="03"
+        title="Price monitor"
+        right={
+          source === "live" ? (
+            <span className="eva-green">
+              <span className="eva-blink">●</span> Live
+            </span>
+          ) : (
+            <span className="eva-dim">○ Snapshot</span>
+          )
+        }
+      >
+        <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 pb-2 text-xs md:text-sm">
+          <span className="eva-orange">{day(shown.t)}</span>
+          <span>
+            O {usd(shown.o)} H {usd(shown.h)} L {usd(shown.l)}{" "}
+            <span className={shown.c >= shown.o ? "eva-green" : "eva-red"}>C {usd(shown.c)}</span>
           </span>
+        </div>
+        <div className="eva-chart">
+          <PriceChart cs={visible} overlays={overlays} trades={trades} hover={hover} setHover={setHover} />
+        </div>
+        <div className="flex flex-wrap gap-x-4 gap-y-1 pt-2 text-xs">
+          <span>
+            <span className="eva-green">▲</span> buy <span className="eva-red">▼</span> sell
+          </span>
+          {overlays.map((o) => (
+            <span key={o.label} style={{ color: o.color }}>
+              ━ {o.label}
+            </span>
+          ))}
+        </div>
+      </Panel>
+
+      <Panel
+        code="04"
+        title="Equity curve"
+        right={
+          <span className="text-xs normal-case tracking-normal">
+            <span className="eva-orange">━ {strategy.name}</span>{" "}
+            <span className="text-zinc-400">┅ Buy &amp; Hold</span>
+          </span>
+        }
+      >
+        <div className="eva-chart">
+          <EquityChart strat={bt.equity} hold={hold.equity} hover={hover} />
+        </div>
+      </Panel>
+
+      <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+        {stats.map((st) => (
+          <div key={st.label} className="eva-stat">
+            <div className="eva-label">{st.label}</div>
+            <div className={`eva-stat-value ${st.tone}`}>{st.value}</div>
+          </div>
         ))}
       </div>
 
-      <p className="pt-4 pb-1 text-xs md:text-sm font-bold">
-        Equity curve <span className="font-normal text-terminal_green">━ {strategy.name}</span>{" "}
-        <span className="font-normal text-zinc-400">┅ Buy &amp; Hold</span>
-      </p>
-      <div className="rounded border border-terminal_green/30 p-1">
-        <EquityChart strat={bt.equity} hold={hold.equity} hover={hover} />
-      </div>
-
-      <div className="grid grid-cols-2 md:grid-cols-5 gap-3 pt-4 font-mono text-xs md:text-sm">
-        <div>
-          Return
-          <br />
-          <span className={`font-bold ${tone(bt.totalReturn)}`}>{pct(bt.totalReturn)}</span>
-        </div>
-        <div>
-          vs Buy &amp; Hold
-          <br />
-          <span className={`font-bold ${tone(bt.totalReturn - hold.totalReturn)}`}>
-            {pct(bt.totalReturn - hold.totalReturn)}
-          </span>
-        </div>
-        <div>
-          Max drawdown
-          <br />
-          <span className="font-bold text-red-500">{pct(bt.maxDd)}</span>
-        </div>
-        <div>
-          Sharpe
-          <br />
-          <span className={`font-bold ${tone(bt.sharpe)}`}>{bt.sharpe.toFixed(2)}</span>
-        </div>
-        <div>
-          Trades / win rate
-          <br />
-          <span className="font-bold">
-            {bt.roundTrips} / {(bt.winRate * 100).toFixed(0)}%
-          </span>
-        </div>
-      </div>
-
-      <p className="pt-4 text-xs opacity-60">
+      <p className="text-xs eva-dim">
         {source === "live" ? "Live data from Binance" : "Snapshot data (live feed unavailable)"},{" "}
         {day(visible[0].t)} to {day(visible[visible.length - 1].t)}. For demonstration only, not investment
         advice.

@@ -6,6 +6,7 @@ export const Header = () => {
   const pathname = usePathname();
   const resumeCurrent = pathname == "/";
   const postsCurrent = pathname.startsWith("/posts");
+  const cryptoCurrent = pathname.startsWith("/crypto");
   const gameCurrent = pathname.startsWith("/game");
   return (
     <header className="fixed w-full p-2 z-20 backdrop-blur-md">
@@ -38,17 +39,20 @@ export const Header = () => {
             <a
               className={
                 "hover:underline decoration-2 " +
+                (cryptoCurrent ? "text-black bg-terminal_green" : "")
+              }
+              href="/crypto"
+            >
+              CRYPTO
+            </a>
+            <a
+              className={
+                "hover:underline decoration-2 " +
                 (gameCurrent ? "text-black bg-terminal_green" : "")
               }
               href="/game"
             >
               TERMINAL
-            </a>
-            <a
-              className="hover:underline decoration-2"
-              href="https://github.com/JuiYuHung-craftcat"
-            >
-              GITHUB
             </a>
           </div>
           <a

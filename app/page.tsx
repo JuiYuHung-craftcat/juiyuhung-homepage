@@ -2,7 +2,6 @@
 import Image from "next/image";
 import { useState, useEffect } from "react";
 import Name3D from "./(main)/name-3d";
-import BtcBacktest from "./(main)/btc-backtest";
 
 const Resume = () => {
   const [hydrated, setHydrated] = useState(false);
@@ -197,16 +196,6 @@ const Resume = () => {
             2015
           </li>
         </ul>
-      </div>
-      <div className="pt-8 animate-slide-up">
-        <h2 className="text-xl md:text-left text-center font-bold tracking-wide">
-          SIDE PROJECT
-        </h2>
-        <hr className="border-terminal_green my-2 border-2" />
-        <h3 className="font-bold text-terminal_green text-lg pt-2">
-          Crypto BTC Strategy &amp; Backtest
-        </h3>
-        <BtcBacktest />
       </div>
     </section>
   );

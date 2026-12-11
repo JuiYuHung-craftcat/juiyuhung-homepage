@@ -216,3 +216,181 @@ pre {
   border-radius: 0.25rem;
   padding: 0.1rem 0.3rem;
 }
+
+/* ---------- CRYPTO page: orange-on-black tactical display theme ---------- */
+
+.eva {
+  --eva-bg: #050505;
+  --eva-orange: #ff7a00;
+  --eva-red: #e8222c;
+  --eva-green: #39ff88;
+  --eva-purple: #8a5cff;
+  --eva-text: #ffd9b3;
+  --eva-dim: rgba(255, 122, 0, 0.65);
+  --eva-line: rgba(255, 122, 0, 0.45);
+  position: relative;
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at top, rgba(255, 122, 0, 0.08), transparent 60%),
+    linear-gradient(rgba(255, 122, 0, 0.05) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, rgba(255, 122, 0, 0.05) 1px, transparent 1px) 0 0 / 40px 40px,
+    var(--eva-bg);
+  color: var(--eva-text);
+  font-family: var(--font-eva-mono), ui-monospace, monospace;
+}
+
+/* CRT scanlines */
+.eva::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 11;
+  background: repeating-linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 0 1px, transparent 1px 3px);
+}
+
+.eva-display {
+  font-family: var(--font-eva-display), "Arial Narrow", sans-serif;
+  text-transform: uppercase;
+}
+
+.eva-title {
+  font-size: clamp(4rem, 15vw, 9rem);
+  line-height: 0.85;
+  font-weight: 700;
+  color: var(--eva-orange);
+  letter-spacing: 0.02em;
+  text-shadow: 0 0 24px rgba(255, 122, 0, 0.35);
+}
+
+.eva-orange { color: var(--eva-orange); }
+.eva-red { color: var(--eva-red); }
+.eva-green { color: var(--eva-green); }
+.eva-text { color: var(--eva-text); }
+.eva-dim { color: var(--eva-dim); }
+
+.eva-stripes {
+  background: repeating-linear-gradient(-45deg, var(--eva-orange) 0 14px, #000 14px 28px);
+}
+
+.eva-rule {
+  height: 2px;
+  background: linear-gradient(90deg, var(--eva-orange) 0 60%, transparent);
+}
+
+.eva-panel {
+  position: relative;
+  border: 1px solid var(--eva-line);
+  background: linear-gradient(180deg, rgba(255, 122, 0, 0.07), rgba(5, 5, 5, 0.85) 45%);
+  clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+}
+
+.eva-panel-head {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.35rem 0.75rem;
+  border-bottom: 1px solid var(--eva-line);
+  font-family: var(--font-eva-display), sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-size: 0.8rem;
+}
+
+.eva-panel-code {
+  background: var(--eva-orange);
+  color: #000;
+  font-weight: 700;
+  padding: 0 0.45rem;
+  letter-spacing: 0.05em;
+}
+
+.eva-panel-title {
+  color: var(--eva-orange);
+  font-weight: 700;
+}
+
+.eva-label {
+  font-family: var(--font-eva-display), sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 0.7rem;
+  color: var(--eva-dim);
+}
+
+.eva-btn {
+  font-family: var(--font-eva-display), sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 0.3rem 0.9rem;
+  color: var(--eva-orange);
+  border: 1px solid var(--eva-orange);
+  clip-path: polygon(8px 0, 100% 0, calc(100% - 8px) 100%, 0 100%);
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.eva-btn:hover { background: rgba(255, 122, 0, 0.18); }
+
+.eva-btn-active,
+.eva-btn-active:hover {
+  background: var(--eva-orange);
+  color: #000;
+  font-weight: 700;
+}
+
+.eva-warning {
+  border-left: 4px solid var(--eva-red);
+  background: rgba(232, 34, 44, 0.1);
+  padding: 0.5rem 0.75rem;
+}
+
+.eva-warning-tag {
+  display: inline-block;
+  margin-right: 0.6rem;
+  padding: 0 0.45rem;
+  background: var(--eva-red);
+  color: #000;
+  font-family: var(--font-eva-display), sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+}
+
+.eva-chart {
+  border: 1px solid rgba(255, 122, 0, 0.3);
+  background: rgba(0, 0, 0, 0.6);
+  padding: 0.25rem;
+}
+
+.eva-stat {
+  position: relative;
+  border: 1px solid var(--eva-line);
+  border-top: 3px solid var(--eva-orange);
+  background: rgba(0, 0, 0, 0.6);
+  padding: 0.5rem 0.75rem;
+}
+
+.eva-stat-value {
+  font-size: 1.35rem;
+  line-height: 1.6;
+}
+
+.eva input[type="range"] { accent-color: var(--eva-orange); }
+
+.eva-hex-on { fill: rgba(255, 122, 0, 0.85); stroke: #000; stroke-width: 2; }
+.eva-hex-off { fill: transparent; stroke: var(--eva-orange); stroke-width: 1.5; }
+.eva-hex-alert { fill: var(--eva-red); stroke: #000; stroke-width: 2; }
+
+.eva-blink { animation: eva-blink 1.2s steps(1, end) infinite; }
+.eva-warning-tag { animation: eva-blink 1.6s steps(1, end) infinite; }
+
+@keyframes eva-blink {
+  50% { opacity: 0.25; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eva-blink,
+  .eva-warning-tag { animation: none; }
+}

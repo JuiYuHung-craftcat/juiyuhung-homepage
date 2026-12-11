@@ -85,7 +85,7 @@ Bachelor of Engineering, Department of Electrical Engineering — Jun 2013
   projects: dir({
     "btc-backtest.txt": file(`Crypto BTC Strategy & Backtest
 A trading strategy backtested on daily BTC data.
-Run \`open resume\` to see the interactive chart on the resume page.`),
+Run \`open crypto\` to see the interactive chart on the CRYPTO page.`),
   }),
   ".secret": file(`You found the hidden file. 🎉
 The fastest path between two flip-flops is the one without a mux.`),
@@ -297,7 +297,7 @@ const HELP: [string, string][] = [
   ["contact", "how to reach me"],
   ["neofetch", "system info, résumé edition"],
   ["fun", "list the fun commands"],
-  ["open <resume|posts|github|mail>", "open a page"],
+  ["open <resume|posts|crypto|github|mail>", "open a page"],
   ["history", "previous commands"],
   ["clear", "clear the screen (Ctrl+L)"],
 ];
@@ -467,12 +467,13 @@ export default function Terminal() {
         const links: Record<string, string> = {
           resume: "/",
           posts: "/posts",
+          crypto: "/crypto",
           github: "https://github.com/JuiYuHung-craftcat",
           mail: "mailto:hi@juiyuhung.com",
         };
         const target = targets[0];
         if (!target || !links[target])
-          return { output: "usage: open <resume|posts|github|mail>" };
+          return { output: "usage: open <resume|posts|crypto|github|mail>" };
         window.open(links[target], links[target].startsWith("/") ? "_self" : "_blank");
         return { output: `Opening ${target}...` };
       }
