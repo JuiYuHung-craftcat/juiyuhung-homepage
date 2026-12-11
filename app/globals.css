@@ -222,6 +222,7 @@ pre {
 .eva {
   --font-eva-display: "Oswald";
   --font-eva-mono: "Share Tech Mono";
+  --font-eva-jp: "Noto Serif JP";
   --eva-bg: #050505;
   --eva-orange: #ff7a00;
   --eva-red: #e8222c;
@@ -390,6 +391,74 @@ pre {
 
 @keyframes eva-blink {
   50% { opacity: 0.25; }
+}
+
+/* Epoch clock: red seven-segment readout */
+.eva-clock {
+  --clock: #ff2a1a;
+  border: 2px solid var(--clock);
+  border-top-width: 12px;
+  background: #000;
+  color: var(--clock);
+  padding: 0.75rem 1rem 1rem;
+}
+
+.eva-jp {
+  font-family: var(--font-eva-jp), "Noto Serif JP", "Hiragino Mincho ProN", "Yu Mincho", serif;
+  font-weight: 900;
+}
+
+.eva-clock-dim { color: rgba(255, 42, 26, 0.6); }
+
+.seg-on {
+  fill: var(--clock);
+  filter: drop-shadow(0 0 4px rgba(255, 42, 26, 0.7));
+}
+.seg-off { fill: #2a0806; }
+
+.eva-mode-bar {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 3px;
+  border: 3px solid var(--clock);
+  padding: 3px;
+}
+
+.eva-mode {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 2px solid var(--clock);
+  padding: 0.15rem 0 0.35rem;
+  color: rgba(255, 42, 26, 0.4);
+  text-transform: uppercase;
+}
+
+.eva-mode-on {
+  color: var(--clock);
+  box-shadow: inset 0 -6px 0 var(--clock);
+  text-shadow: 0 0 6px rgba(255, 42, 26, 0.7);
+}
+
+.eva-sys {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid rgba(255, 42, 26, 0.35);
+  color: rgba(255, 42, 26, 0.35);
+  padding: 0.4rem 0.6rem;
+  overflow: hidden;
+}
+.eva-sys-big { min-height: 4rem; }
+.eva-sys-on {
+  border: 2px solid var(--clock);
+  color: var(--clock);
+}
+.eva-sys-stripes {
+  align-self: stretch;
+  width: 40%;
+  margin: -0.4rem -0.6rem -0.4rem 0;
+  background: repeating-linear-gradient(-45deg, var(--clock) 0 9px, transparent 9px 18px);
 }
 
 @media (prefers-reduced-motion: reduce) {

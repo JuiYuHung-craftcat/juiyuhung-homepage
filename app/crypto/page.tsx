@@ -4,7 +4,7 @@ import BtcBacktest from "./btc-backtest";
 // Fonts load in the browser rather than at build time, so a Google Fonts hiccup
 // can never fail a deploy. System fonts are the fallback.
 const FONTS_URL =
-  "https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Share+Tech+Mono&display=swap";
+  "https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Share+Tech+Mono&family=Noto+Serif+JP:wght@900&display=swap";
 
 export const metadata: Metadata = {
   title: "Crypto | JuiYuHung",

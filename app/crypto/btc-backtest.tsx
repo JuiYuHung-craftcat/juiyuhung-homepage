@@ -476,6 +476,172 @@ const Panel = ({
   </section>
 );
 
+// ---------- epoch clock ----------
+
+// Seven-segment digit geometry (one digit is W7 x H7 units).
+const W7 = 60;
+const H7 = 104;
+const T7 = 12;
+const SEGS: Record<string, string> = (() => {
+  const m = T7 / 2;
+  const hz = (cx: number, cy: number, l: number) =>
+    [
+      [cx - l / 2, cy],
+      [cx - l / 2 + m, cy - m],
+      [cx + l / 2 - m, cy - m],
+      [cx + l / 2, cy],
+      [cx + l / 2 - m, cy + m],
+      [cx - l / 2 + m, cy + m],
+    ]
+      .map((p) => p.join(","))
+      .join(" ");
+  const vt = (cx: number, cy: number, l: number) =>
+    [
+      [cx, cy - l / 2],
+      [cx + m, cy - l / 2 + m],
+      [cx + m, cy + l / 2 - m],
+      [cx, cy + l / 2],
+      [cx - m, cy + l / 2 - m],
+      [cx - m, cy - l / 2 + m],
+    ]
+      .map((p) => p.join(","))
+      .join(" ");
+  const lh = W7 - 2 * m - 6;
+  const lv = H7 / 2 - m - 6;
+  return {
+    a: hz(W7 / 2, m, lh),
+    g: hz(W7 / 2, H7 / 2, lh),
+    d: hz(W7 / 2, H7 - m, lh),
+    f: vt(m, (m + H7 / 2) / 2, lv),
+    b: vt(W7 - m, (m + H7 / 2) / 2, lv),
+    e: vt(m, (H7 / 2 + H7 - m) / 2, lv),
+    c: vt(W7 - m, (H7 / 2 + H7 - m) / 2, lv),
+  };
+})();
+const DIGIT_SEGS = ["abcdef", "bc", "abged", "abgcd", "fgbc", "afgcd", "afgedc", "abc", "abcdefg", "abcdfg"];
+
+const Digit = ({ d, x, scale = 1 }: { d: string; x: number; scale?: number }) => {
+  const on = d >= "0" && d <= "9" ? DIGIT_SEGS[+d] : "";
+  return (
+    <g transform={`translate(${x} ${H7 * (1 - scale)}) scale(${scale}) skewX(-8)`}>
+      {Object.entries(SEGS).map(([k, pts]) => (
+        <polygon key={k} points={pts} className={on.includes(k) ? "seg-on" : "seg-off"} />
+      ))}
+    </g>
+  );
+};
+
+const Colon = ({ x }: { x: number }) => (
+  <g className="seg-on">
+    <circle cx={x} cy={H7 * 0.32} r={6} />
+    <circle cx={x - 5} cy={H7 * 0.72} r={6} />
+  </g>
+);
+
+const REGIMES = [
+  { jp: "停滞", en: "Flat", max: 0.5 },
+  { jp: "平穏", en: "Calm", max: 1.5 },
+  { jp: "通常", en: "Normal", max: 3 },
+  { jp: "変動", en: "Volatile", max: 6 },
+  { jp: "危険", en: "Extreme", max: Infinity },
+];
+
+const EpochClock = ({ source, candles }: { source: "live" | "snapshot" | null; candles: Candle[] | null }) => {
+  const [now, setNow] = useState<number | null>(null);
+  useEffect(() => {
+    let raf = 0;
+    const tick = () => {
+      setNow(Date.now());
+      raf = requestAnimationFrame(tick);
+    };
+    tick();
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
+  const secs = now === null ? "----------" : String(Math.floor(now / 1000)).padStart(10, "0");
+  const cs = now === null ? "--" : String(Math.floor((now % 1000) / 10)).padStart(2, "0");
+  const utc = now === null ? "" : new Date(now).toISOString().replace("T", " ").slice(0, 19) + " UTC";
+
+  // Market regime from the last daily move.
+  const last = candles && candles.length > 1 ? candles[candles.length - 1] : null;
+  const move = last ? Math.abs(last.c / candles![candles!.length - 2].c - 1) * 100 : null;
+  const regime = move === null ? -1 : REGIMES.findIndex((r) => move < r.max);
+
+  // Layout: 1:781:234:567 then .cc
+  const groups = [secs.slice(0, 1), secs.slice(1, 4), secs.slice(4, 7), secs.slice(7, 10)];
+  const items: React.ReactNode[] = [];
+  let x = 4;
+  groups.forEach((g, gi) => {
+    if (gi > 0) {
+      items.push(<Colon key={`c${gi}`} x={x + 14} />);
+      x += 34;
+    }
+    for (const ch of g) {
+      items.push(<Digit key={`d${x}`} d={ch} x={x} />);
+      x += W7 + 12;
+    }
+  });
+  items.push(<Colon key="cs" x={x + 14} />);
+  x += 34;
+  for (const ch of cs) {
+    items.push(<Digit key={`s${x}`} d={ch} x={x} scale={0.7} />);
+    x += W7 * 0.7 + 10;
+  }
+  const width = x + 4;
+
+  const live = source === "live";
+  return (
+    <section className="eva-clock">
+      <div className="grid lg:grid-cols-[1fr_300px] gap-4">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-baseline gap-x-5 gap-y-1">
+            <span className="eva-jp text-base md:text-lg">エポック経過秒数</span>
+            <span className="eva-display tracking-[0.15em] text-xs md:text-sm">Unix epoch time</span>
+            <span className="ml-auto text-[10px] md:text-xs eva-clock-dim">{utc}</span>
+          </div>
+          <svg viewBox={`0 0 ${width} ${H7 + 8}`} className="w-full h-auto my-3" role="img" aria-label={`Unix time ${secs}.${cs}`}>
+            <g transform="translate(6 4)">{items}</g>
+          </svg>
+          <div className="eva-mode-bar">
+            {REGIMES.map((r, i) => (
+              <div key={r.en} className={`eva-mode ${i === regime ? "eva-mode-on" : ""}`}>
+                <span className="eva-jp text-[11px] md:text-xs">{r.jp}</span>
+                <span className="eva-display text-[9px] md:text-[10px] tracking-[0.15em]">{r.en}</span>
+              </div>
+            ))}
+          </div>
+          <p className="pt-2 text-[10px] md:text-xs eva-clock-dim">
+            市場変動 · BTC daily move {move === null ? "--" : `±${move.toFixed(2)}%`}
+          </p>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <div className={`eva-sys eva-sys-big ${live ? "eva-sys-on" : ""}`}>
+            <div>
+              <p className="eva-jp text-2xl md:text-3xl leading-none">実時間</p>
+              <p className="eva-display text-[10px] md:text-xs tracking-[0.25em] pt-1">Live feed</p>
+            </div>
+            {live && <div className="eva-sys-stripes" />}
+          </div>
+          <div className="eva-sys eva-sys-on">
+            <div>
+              <p className="eva-jp text-sm md:text-base leading-tight">主データ回線</p>
+              <p className="eva-display text-[9px] md:text-[10px] tracking-[0.15em]">Primary data link · BTC/USDT 1D</p>
+            </div>
+          </div>
+          <div className={`eva-sys eva-sys-big ${source === "snapshot" ? "eva-sys-on" : ""}`}>
+            <div>
+              <p className="eva-jp text-2xl md:text-3xl leading-none">保存</p>
+              <p className="eva-display text-[10px] md:text-xs tracking-[0.25em] pt-1">Snapshot</p>
+            </div>
+            {source === "snapshot" && <div className="eva-sys-stripes" />}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
 // ---------- main ----------
 
 const defaults = (s: Strategy) => Object.fromEntries(s.params.map((p) => [p.key, p.def]));
@@ -507,17 +673,25 @@ const BtcBacktest = () => {
     setParams(defaults(s));
   };
 
+  const clock = <EpochClock source={source} candles={candles} />;
+
   if (error)
     return (
-      <Panel code="!!" title="Signal lost">
-        <p className="eva-red">Could not load BTC price data.</p>
-      </Panel>
+      <div className="space-y-5">
+        {clock}
+        <Panel code="!!" title="Signal lost">
+          <p className="eva-red">Could not load BTC price data.</p>
+        </Panel>
+      </div>
     );
   if (!result)
     return (
-      <Panel code="..." title="Acquiring signal">
-        <p className="animate-pulse">Loading BTC/USDT daily klines...</p>
-      </Panel>
+      <div className="space-y-5">
+        {clock}
+        <Panel code="..." title="Acquiring signal">
+          <p className="animate-pulse">Loading BTC/USDT daily klines...</p>
+        </Panel>
+      </div>
     );
 
   const { visible, overlays, trades, bt, hold } = result;
@@ -537,6 +711,7 @@ const BtcBacktest = () => {
 
   return (
     <div className="space-y-5">
+      {clock}
       <Panel code="01" title="Operation brief">
         <p className="md:text-base text-sm leading-relaxed">
           BTC/USDT daily candles for the last ~6 months, backtested with a few classic strategies.
