@@ -83,9 +83,11 @@ Bachelor of Engineering, Department of Electrical Engineering — Jun 2013
     "patents.txt": file(`"Sense Amplifier", United States Patent US 9378780 B1, Jun 2015`),
   }),
   projects: dir({
-    "btc-backtest.txt": file(`Crypto BTC Strategy & Backtest
-A trading strategy backtested on daily BTC data.
-Run \`open crypto\` to see the interactive chart on the CRYPTO page.`),
+    "market-monitor.txt": file(`BTC / ETH Market Monitor
+Live Binance and MAX spot dashboard for BTC/USDT and ETH/USDT:
+candles, 20+20 order books, depth diagram, book heatmap, trade bubbles,
+3D depth terrain, and the MAX vs Binance price gap with a profit meter.
+Run \`open crypto\` to see it on the CRYPTO page.`),
   }),
   ".secret": file(`You found the hidden file. 🎉
 The fastest path between two flip-flops is the one without a mux.`),
